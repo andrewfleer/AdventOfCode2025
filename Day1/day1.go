@@ -18,12 +18,13 @@ func main() {
 	}
 
 	// Start at position 50
-	safePosition := float64(50)
+	safePosition := 50
 
 	numberOfZeros := 0
 
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
+		newPosition := 0
 		line := scanner.Text()
 		// Process the line
 		direction := line[0]
@@ -33,22 +34,35 @@ func main() {
 		}
 
 		if direction == 'L' {
-			safePosition -= float64(distance)
+			newPosition = safePosition - distance
 		} else {
-			safePosition += float64(distance)
+			newPosition = safePosition + distance
 		}
 
-		// wrap around a circular path
-		if safePosition < 0 {
-			safePosition += 100
-		}
+		numberOfFullRotations := math.Floor(float64(distance) / float64(100))
+		numberOfZeros += int(numberOfFullRotations)
 
-		safePosition := math.Mod(safePosition, 100)
-		if safePosition == 0 {
+		newPosition = mod(newPosition, 100)
+
+		if direction == 'L' && newPosition != 0 && safePosition != 0 && newPosition > safePosition {
+			numberOfZeros++
+		} else if direction == 'R' && newPosition != 0 && safePosition != 0 && newPosition < safePosition {
 			numberOfZeros++
 		}
+
+		if newPosition == 0 {
+			numberOfZeros++
+		}
+
+		fmt.Printf("Line: %v, SafePosition: %v, NewPosition: %v, NumberOfZeros: %d\n", line, safePosition, newPosition, numberOfZeros)
+
+		safePosition = newPosition
 	}
 
 	fmt.Println(numberOfZeros)
 
+}
+
+func mod(a, b int) int {
+	return (a%b + b) % b
 }
