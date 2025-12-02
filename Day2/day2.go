@@ -35,9 +35,6 @@ func main() {
 			}
 			for i := min; i <= max; i++ {
 				id := strconv.Itoa(i)
-				if len(id)%2 != 0 {
-					continue
-				}
 
 				if isRepeat(id) {
 					invalidSum += i
@@ -53,8 +50,16 @@ func main() {
 func isRepeat(id string) bool {
 	length := len(id)
 	half := length / 2
-	leftSide := id[:half]
-	rightSide := id[half:]
+	for i := 1; i <= half; i++ {
+		tempString := id
+		repeatCheck := id[0:i]
+		tempString = strings.ReplaceAll(tempString, repeatCheck, "")
+		if len(tempString) == 0 {
+			//fmt.Println("Found repeat:", repeatCheck, "in id:", id)
+			return true
 
-	return leftSide == rightSide
+		}
+	}
+
+	return false
 }
